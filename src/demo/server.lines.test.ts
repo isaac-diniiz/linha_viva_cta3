@@ -12,7 +12,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { WebSocket } from "ws";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { signSession } from "./auth";
 import type { LineStore } from "./lineStore";
 import { attachDemoServer } from "./server";
@@ -326,6 +326,26 @@ describe("linhas criadas guardadas pelo servidor num armazenamento", () => {
     expect(latest(teacher.received)?.themeId).toBe("ciclo-da-agua");
     expect(latest(teacher.received)?.customLines).toEqual([]);
     expect(rows.size).toBe(0);
+  });
+
+  it("a recusa do armazenamento também vai para o log do servidor", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const { store } = memoryStore({ failing: { create: true } });
+      const { port } = await start(store);
+      const teacher = await connect(port, { role: "teacher" });
+      send(teacher, { type: "createTheme", line: line() });
+      await expect
+        .poll(() => lastError(teacher.received))
+        .toMatch(/Não foi possível salvar a linha/);
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringMatching(
+          /Linha não salva: Não foi possível salvar a linha/,
+        ),
+      );
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it("linha que só vale até reiniciar (disco sem gravação) ainda é criada", async () => {

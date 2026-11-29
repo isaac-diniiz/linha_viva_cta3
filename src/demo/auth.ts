@@ -186,12 +186,15 @@ export function createAuthHandler({
   invite,
   now = Date.now,
   ttlMs = SESSION_TTL_MS,
+  log = (line: string) => console.error(line),
 }: {
   directory: TeacherDirectory;
   secret: string;
   invite: string | undefined;
   now?: () => number;
   ttlMs?: number;
+  /** Onde registrar falhas do serviço de contas; nunca recebe e-mail nem senha. */
+  log?: (line: string) => void;
 }) {
   const byAddress = createRateLimiter(5, 15 * 60 * 1000);
   const byEmail = createRateLimiter(5, 15 * 60 * 1000);
@@ -268,10 +271,12 @@ export function createAuthHandler({
       } catch (error) {
         if (error instanceof AccountExistsError)
           reply(response, 409, { erro: error.message });
-        else
+        else {
+          log(`Cadastro de professor falhou: ${(error as Error).message}`);
           reply(response, 502, {
             erro: "Não foi possível criar a conta agora.",
           });
+        }
         return true;
       }
       reply(response, 201, { email }, loggedIn(request, email));
@@ -289,7 +294,8 @@ export function createAuthHandler({
     let valid = false;
     try {
       valid = EMAIL.test(email) && (await directory.verify(email, password));
-    } catch {
+    } catch (error) {
+      log(`Login de professor falhou: ${(error as Error).message}`);
       reply(response, 502, { erro: "Não foi possível entrar agora." });
       return true;
     }

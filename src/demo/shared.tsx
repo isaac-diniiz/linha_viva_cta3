@@ -27,7 +27,7 @@ export function boardData(state: DemoSnapshot | null) {
 
 type Card = { id: string; label: string };
 
-/** Casa certa de cada cartão da linha, pelo texto do cartão; só depois de revelar. */
+/** Posição certa de cada cartão da linha, pelo texto do cartão; só depois de revelar. */
 function answerByCard(
   state: DemoSnapshot | null,
 ): Record<string, number> | undefined {
@@ -42,29 +42,30 @@ function answerByCard(
 }
 
 /**
- * Onde cada cartão do participante ficou e qual é a casa certa, em texto, para
- * ele ver no próprio celular depois de revelar. Lista vazia antes disso.
+ * Se cada cartão do participante está na casa certa e qual é a posição dele na
+ * resposta, em texto, para ver no próprio celular depois de revelar. Mesma regra
+ * da trilha: só o cartão na casa certa pode ficar.
  */
 export function ownResults(state: DemoSnapshot | null): string[] {
   if (!state?.revealed || !state.answer) return [];
+  const answer = state.answer;
+  const labelOf = new Map(state.cards.map((card) => [card.id, card.label]));
   const slots = placeInSlots(
     state.confirmedOrder.map((id) => state.confirmedPositions[id] ?? 0.5),
     trackSlots(state),
   );
   return ownCards(state).flatMap((card) => {
-    const correct = state.answer!.indexOf(card.label);
+    const correct = answer.indexOf(card.label);
     if (correct < 0) return [];
-    const onLine = state.cards.find((line) => line.label === card.label);
-    const index = onLine ? state.confirmedOrder.indexOf(onLine.id) : -1;
-    if (index < 0)
-      return [
-        `${card.label}: não foi para a linha; a casa certa é a ${correct + 1}.`,
-      ];
-    const placed = slots[index];
+    const where = `na resposta, é o ${correct + 1}º cartão.`;
+    const index = state.confirmedOrder.findIndex(
+      (id) => labelOf.get(id) === card.label,
+    );
+    if (index < 0) return [`${card.label}: não foi para a linha; ${where}`];
     return [
-      placed === correct
-        ? `${card.label}: ✓ na casa certa (${correct + 1}).`
-        : `${card.label}: ficou na casa ${placed + 1}; a casa certa é a ${correct + 1}.`,
+      slots[index] === correct
+        ? `${card.label}: ✓ pode ficar onde está.`
+        : `${card.label}: precisa mudar de lugar; ${where}`,
     ];
   });
 }
@@ -202,7 +203,7 @@ export function Header({ role }: { role: string }) {
         <img className="brand-mark" src="/linha-viva-marca.svg" alt="" />
         <span>Linha Viva</span>
       </a>
-      <span className="header-tag">DEMONSTRAÇÃO · {role}</span>
+      <span className="header-tag">{role}</span>
     </header>
   );
 }

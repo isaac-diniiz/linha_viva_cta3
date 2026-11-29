@@ -29,7 +29,7 @@ type Props = {
   previews: PreviewState;
   className?: string;
   smoothPreviews?: boolean;
-  /** Casa certa (a partir de 0) de cada cartão; só depois de revelar. */
+  /** Posição certa (a partir de 0) de cada cartão; só depois de revelar. */
   answer?: Record<string, number>;
 };
 
@@ -146,11 +146,20 @@ export const TrackBoard = forwardRef<HTMLDivElement, Props>(function TrackBoard(
               style={{ left: left(cell), top: top(cell), width: cardWidth }}
             >
               <span className="track-slot-number">{slot + 1}</span>
-              {slot === 0 && (
-                <span className="track-end start">{startLabel}</span>
-              )}
-              {slot === slots - 1 && (
-                <span className="track-end end">{endLabel}</span>
+              {/* com uma casa só, as pontas viram um rótulo, sem se sobrepor */}
+              {slots === 1 ? (
+                <span className="track-end start">
+                  {startLabel} → {endLabel}
+                </span>
+              ) : (
+                <>
+                  {slot === 0 && (
+                    <span className="track-end start">{startLabel}</span>
+                  )}
+                  {slot === slots - 1 && (
+                    <span className="track-end end">{endLabel}</span>
+                  )}
+                </>
               )}
             </div>
           );
@@ -174,13 +183,11 @@ export const TrackBoard = forwardRef<HTMLDivElement, Props>(function TrackBoard(
         {order.map((id, index) => {
           const cell = slotCell(placed[index], columns);
           const correct = answer?.[id];
-          // na revelação, o texto diz se o cartão está na casa certa: não depende só da cor
+          // na revelação, só o cartão na casa certa pode ficar; o texto não depende só da cor
+          const out =
+            correct === undefined ? undefined : correct !== placed[index];
           const check =
-            correct === undefined
-              ? ""
-              : correct === placed[index]
-                ? " in-place"
-                : " out-of-place";
+            out === undefined ? "" : out ? " out-of-place" : " in-place";
           return (
             <div
               key={id}
@@ -191,11 +198,9 @@ export const TrackBoard = forwardRef<HTMLDivElement, Props>(function TrackBoard(
             >
               <span className="card-index">{placed[index] + 1}</span>
               <span>{labels.get(id) ?? "Item"}</span>
-              {correct !== undefined && (
+              {out !== undefined && (
                 <span className="answer-check">
-                  {correct === placed[index]
-                    ? "✓ casa certa"
-                    : `Casa certa: ${correct + 1}`}
+                  {out ? "Mudar de lugar" : "✓ Pode ficar"}
                 </span>
               )}
               {votes?.[id] && votes[id].total > 1 && (

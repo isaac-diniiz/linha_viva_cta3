@@ -96,27 +96,62 @@ describe("trilha da turma", () => {
     );
   });
 
-  it("na revelação, diz em texto qual cartão está na casa certa e qual é a casa de cada um fora do lugar", () => {
+  it("na revelação, só o cartão na casa certa pode ficar; os outros precisam mudar de lugar", () => {
+    // metamorfose montada como Lagarta, Ovo, Crisálida, Borboleta
     board({
-      slots: 3,
-      order: ["condensacao", "evaporacao", "precipitacao"],
-      positions: { condensacao: 0.1, evaporacao: 0.5, precipitacao: 0.9 },
-      answer: { evaporacao: 0, condensacao: 1, precipitacao: 2 },
+      slots: 4,
+      items: [
+        { id: "ovo", label: "Ovo" },
+        { id: "lagarta", label: "Lagarta" },
+        { id: "crisalida", label: "Crisálida" },
+        { id: "borboleta", label: "Borboleta" },
+      ],
+      order: ["lagarta", "ovo", "crisalida", "borboleta"],
+      positions: { lagarta: 0.1, ovo: 0.35, crisalida: 0.65, borboleta: 0.9 },
+      answer: { ovo: 0, lagarta: 1, crisalida: 2, borboleta: 3 },
     });
     const card = (id: string) => screen.getByTestId(`confirmed-${id}`);
-    expect(card("evaporacao")).toHaveTextContent("Casa certa: 1");
-    expect(card("evaporacao")).toHaveClass("out-of-place");
-    expect(card("condensacao")).toHaveTextContent("Casa certa: 2");
-    expect(card("precipitacao")).toHaveTextContent("✓ casa certa");
-    expect(card("precipitacao")).toHaveClass("in-place");
+    expect(card("lagarta")).toHaveTextContent("Mudar de lugar");
+    expect(card("lagarta")).toHaveClass("out-of-place");
+    expect(card("ovo")).toHaveTextContent("Mudar de lugar");
+    expect(card("crisalida")).toHaveTextContent("✓ Pode ficar");
+    expect(card("crisalida")).toHaveClass("in-place");
+    expect(card("borboleta")).toHaveTextContent("✓ Pode ficar");
   });
 
-  it("sem revelar, não indica casa certa", () => {
+  it("Borboleta, Lagarta, Ovo, Crisálida: só a Lagarta está na casa certa", () => {
+    board({
+      slots: 4,
+      items: [
+        { id: "ovo", label: "Ovo" },
+        { id: "lagarta", label: "Lagarta" },
+        { id: "crisalida", label: "Crisálida" },
+        { id: "borboleta", label: "Borboleta" },
+      ],
+      order: ["borboleta", "lagarta", "ovo", "crisalida"],
+      positions: { borboleta: 0.1, lagarta: 0.35, ovo: 0.65, crisalida: 0.9 },
+      answer: { ovo: 0, lagarta: 1, crisalida: 2, borboleta: 3 },
+    });
+    expect(screen.getAllByText("Mudar de lugar")).toHaveLength(3);
+    // a Lagarta está na casa 2, que é a dela
+    expect(screen.getByTestId("confirmed-lagarta")).toHaveTextContent(
+      "✓ Pode ficar",
+    );
+  });
+
+  it("sem revelar, não indica a ordem", () => {
     board({
       slots: 3,
       order: ["evaporacao"],
       positions: { evaporacao: 0.1 },
     });
-    expect(screen.queryByText(/casa certa/i)).toBeNull();
+    expect(screen.queryByText(/pode ficar|mudar de lugar/i)).toBeNull();
+  });
+
+  it("com uma casa só, as duas pontas aparecem juntas, sem se sobrepor", () => {
+    board({ slots: 1, items: [cards[0]] });
+    const slot = screen.getByTestId("track-slot-0");
+    expect(within(slot).getByText("Início → Fim")).toBeInTheDocument();
+    expect(slot.querySelectorAll(".track-end")).toHaveLength(1);
   });
 });

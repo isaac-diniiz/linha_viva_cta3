@@ -136,11 +136,12 @@ describe("projeção legível em sala", () => {
         ],
       }),
     );
+    // dois cartões trocados: nenhum está na casa certa
     expect(screen.getByTestId("confirmed-evap")).toHaveTextContent(
-      "Casa certa: 1",
+      "Mudar de lugar",
     );
     expect(screen.getByTestId("confirmed-cond")).toHaveTextContent(
-      "Casa certa: 2",
+      "Mudar de lugar",
     );
   });
 });

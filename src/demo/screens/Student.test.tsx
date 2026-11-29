@@ -279,46 +279,62 @@ describe("tela do aluno: o próprio cartão na revelação", () => {
   const own = (ids: string[]) =>
     line.items.filter((item) => ids.includes(item.id));
 
-  it("cartão fora do lugar: diz onde ficou e qual é a casa certa, só no próprio celular", () => {
+  it("cartão fora da casa certa: diz que precisa mudar de lugar e a posição certa, só no próprio celular", () => {
+    // linha: Condensação, Evaporação; na resposta, Evaporação vem antes
     show({ ...snapshot(own(["i1"])), ...line, ownItemIds: ["i1"] });
     const result = screen.getByRole("region", {
       name: "Seu cartão na resposta",
     });
     expect(result).toHaveTextContent(
-      "Evaporação: ficou na casa 2; a casa certa é a 1.",
+      "Evaporação: precisa mudar de lugar; na resposta, é o 1º cartão.",
     );
     expect(result).not.toHaveTextContent("Condensação");
   });
 
-  it("cartão na casa certa recebe a confirmação", () => {
+  it("cartão na casa certa pode ficar onde está", () => {
     show({
       ...snapshot(own(["i2"])),
       ...line,
-      // nesta resposta a Condensação vem primeiro, e é a casa onde ela está
-      answer: ["Condensação", "Evaporação", "Precipitação"],
+      // Condensação e Evaporação na linha; a resposta põe Precipitação no meio
+      answer: ["Condensação", "Precipitação", "Evaporação"],
       ownItemIds: ["i2"],
     });
     expect(
       screen.getByRole("region", { name: "Seu cartão na resposta" }),
-    ).toHaveTextContent("Condensação: ✓ na casa certa (1)");
+    ).toHaveTextContent("Condensação: ✓ pode ficar onde está.");
   });
 
-  it("cartão que não foi para a linha mostra a casa certa", () => {
+  it("cartão em ordem com os vizinhos, mas fora da casa certa, precisa mudar de lugar", () => {
+    show({
+      ...snapshot(own(["i2"])),
+      ...line,
+      // Condensação antes de Evaporação, como na resposta, mas na casa 1 e não na 2
+      answer: ["Precipitação", "Condensação", "Evaporação"],
+      ownItemIds: ["i2"],
+    });
+    expect(
+      screen.getByRole("region", { name: "Seu cartão na resposta" }),
+    ).toHaveTextContent(
+      "Condensação: precisa mudar de lugar; na resposta, é o 2º cartão.",
+    );
+  });
+
+  it("cartão que não foi para a linha mostra a posição certa", () => {
     show({ ...snapshot(own(["i3"])), ...line, ownItemIds: ["i3"] });
     expect(
       screen.getByRole("region", { name: "Seu cartão na resposta" }),
     ).toHaveTextContent(
-      "Precipitação: não foi para a linha; a casa certa é a 3.",
+      "Precipitação: não foi para a linha; na resposta, é o 3º cartão.",
     );
   });
 
   it("a trilha do celular não compara os cartões dos colegas: a resposta fica na projeção", () => {
     show({ ...snapshot(own(["i1"])), ...line, ownItemIds: ["i1"] });
     expect(screen.getByTestId("confirmed-cond")).not.toHaveTextContent(
-      /casa certa/i,
+      /pode ficar|mudar de lugar/i,
     );
     expect(screen.getByTestId("confirmed-evap")).not.toHaveTextContent(
-      /casa certa/i,
+      /pode ficar|mudar de lugar/i,
     );
   });
 

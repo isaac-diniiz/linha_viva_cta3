@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { deleteActivity, replaceActivity, saveActivity } from "./catalog";
-import { serverSupabase } from "./supabaseDirectory";
+import { projectUrl, serverSupabase } from "./supabaseDirectory";
 
 /** Tabela do Supabase onde ficam as linhas criadas pelo painel do professor. */
 export const LINES_TABLE = "demo_lines";
@@ -125,11 +125,13 @@ export function customLineStore(
   dir: string,
 ): { store: LineStore; warnings: string[] } {
   const { SUPABASE_URL: url, SUPABASE_SECRET_KEY: key } = env;
-  if (url && key)
+  if (url && key) {
+    const project = projectUrl(url);
     return {
-      store: supabaseLineStore(serverSupabase(url, key)),
-      warnings: [],
+      store: supabaseLineStore(serverSupabase(project.url, key)),
+      warnings: project.warning ? [project.warning] : [],
     };
+  }
   const warning =
     url || key
       ? `Para guardar as linhas criadas no Supabase, defina também ${url ? "SUPABASE_SECRET_KEY" : "SUPABASE_URL"}; por enquanto elas ficam em arquivos.`
