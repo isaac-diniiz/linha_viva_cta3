@@ -177,7 +177,7 @@ export function DragCard({
       aria-label={`Arrastar ${label}`}
     >
       <span>{label}</span>
-      <small>Segure e arraste</small>
+      {!disabled && <small>Segure e arraste</small>}
     </button>
   );
 }

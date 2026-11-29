@@ -2131,7 +2131,7 @@ body {
   line-height: 1.5;
 }
 
-/* Revelação comparada: casa certa de cada cartão e resultado do aluno */
+/* Revelação comparada: cartão na casa certa e resultado do aluno */
 .track-card.in-place {
   border-color: var(--lv-success);
   box-shadow: 0 0 0 2px var(--lv-success-soft);

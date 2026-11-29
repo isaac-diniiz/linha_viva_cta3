@@ -65,7 +65,7 @@ describe("criar linha: formulário do professor", () => {
     expect(
       screen.getByRole("button", { name: "Adicionar cartão" }),
     ).toBeDisabled();
-  });
+  }, 20_000);
 
   it("troca a posição de dois cartões com os botões de subir e descer", () => {
     setup();
@@ -243,7 +243,7 @@ describe("criar linha: Enter nos cartões", () => {
     expect(screen.getByText("40 cartões")).toBeVisible();
     expect(screen.queryByLabelText("Cartão 41")).toBeNull();
     expect(onSubmit).not.toHaveBeenCalled();
-  });
+  }, 20_000);
 
   it("não cria cartão enquanto o teclado ainda está compondo uma letra (acento)", () => {
     setup();

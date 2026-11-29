@@ -60,4 +60,19 @@ describe("configuração das contas de professor", () => {
     expect(config.invite).toBe("turma-viva");
     expect(config.warnings.join("\n")).not.toMatch(/qualquer pessoa/);
   });
+
+  it("URL do Supabase com /rest/v1/: usa só o endereço do projeto e avisa", () => {
+    const config = teacherAccounts({
+      SUPABASE_URL: "https://exemplo.supabase.co/rest/v1/",
+      SUPABASE_SECRET_KEY: "sb_secret_teste",
+      CONVITE_PROFESSOR: "turma-viva",
+      SESSAO_SEGREDO: "s".repeat(40),
+    });
+    expect(config.source).toBe("supabase");
+    expect(config.warnings).toEqual([
+      expect.stringMatching(
+        /SUPABASE_URL.*\/rest\/v1\/.*https:\/\/exemplo\.supabase\.co/,
+      ),
+    ]);
+  });
 });

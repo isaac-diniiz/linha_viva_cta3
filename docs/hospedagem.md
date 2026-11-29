@@ -23,7 +23,7 @@ A versão usada na escola é o servidor Node da demonstração, hospedado no [Re
 
 1. Crie uma conta no Render e conecte a conta do GitHub que tem acesso ao repositório.
 2. No painel, escolha **New → Blueprint**, selecione o repositório e confirme o arquivo `render.yaml`. Preencha quando o Render pedir:
-   - `SUPABASE_URL` e `SUPABASE_SECRET_KEY`: os valores do Supabase;
+   - `SUPABASE_URL` e `SUPABASE_SECRET_KEY`: os valores do Supabase. A URL é só o endereço do projeto, como `https://xxxx.supabase.co`, sem `/rest/v1/` (se vier com caminho, o servidor usa só o endereço e avisa no log);
    - `CONVITE_PROFESSOR` (opcional): o código de convite que a equipe vai passar aos professores. Prefira uma frase longa, difícil de adivinhar. **Em branco, qualquer pessoa com o link cria conta de professor** e passa a usar o seu Supabase; deixe assim só se o endereço não for divulgado.
 
    `SESSAO_SEGREDO` é gerado pelo próprio Render.
@@ -37,7 +37,7 @@ A versão usada na escola é o servidor Node da demonstração, hospedado no [Re
    Linhas criadas: supabase
    ```
 
-   Se aparecer outra linha de aviso (`Sem contas de professor`, `CONVITE_PROFESSOR não definido` (cadastro aberto a qualquer pessoa; só preocupa se você queria exigir convite), `SESSAO_SEGREDO ausente` ou `Sem SUPABASE_URL e SUPABASE_SECRET_KEY, as linhas criadas ficam só em arquivos`), falta a variável indicada em **Environment**. Se, ao criar uma linha, o painel disser que a tabela `demo_lines` não existe, falta o passo 4 do Supabase.
+   Se aparecer outra linha de aviso (`Sem contas de professor`, `CONVITE_PROFESSOR não definido` (cadastro aberto a qualquer pessoa; só preocupa se você queria exigir convite), `SESSAO_SEGREDO ausente` ou `Sem SUPABASE_URL e SUPABASE_SECRET_KEY, as linhas criadas ficam só em arquivos`), falta a variável indicada em **Environment**. Se, ao criar uma linha, o painel disser que a tabela `demo_lines` não existe, falta o passo 4 do Supabase. Falhas do Supabase no cadastro, no login e ao salvar linhas aparecem no log como `Cadastro de professor falhou: …`, `Login de professor falhou: …` ou `Linha não salva: …`, com o código do erro.
 
 Um serviço criado antes desta versão ainda usa `DEMO_TEACHER_KEY`: adicione as variáveis acima em **Environment** e apague `DEMO_TEACHER_KEY`, que não é mais usada.
 

@@ -1,6 +1,10 @@
 import { randomBytes } from "node:crypto";
 import { AccountExistsError, type TeacherDirectory } from "./auth";
-import { serverSupabase, supabaseDirectory } from "./supabaseDirectory";
+import {
+  projectUrl,
+  serverSupabase,
+  supabaseDirectory,
+} from "./supabaseDirectory";
 
 export type AccountsConfig = {
   source: "supabase" | "teste" | "nenhuma";
@@ -48,9 +52,9 @@ export function teacherAccounts(
   let directory: TeacherDirectory;
   if (env.SUPABASE_URL && env.SUPABASE_SECRET_KEY) {
     source = "supabase";
-    directory = supabaseDirectory(
-      serverSupabase(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY),
-    );
+    const { url, warning } = projectUrl(env.SUPABASE_URL);
+    if (warning) warnings.push(warning);
+    directory = supabaseDirectory(serverSupabase(url, env.SUPABASE_SECRET_KEY));
   } else if (env.PROFESSOR_TESTE?.includes(":")) {
     source = "teste";
     const [email, ...password] = env.PROFESSOR_TESTE.split(":");

@@ -37,6 +37,29 @@ export function supabaseDirectory(client: AuthClient): TeacherDirectory {
   };
 }
 
+/**
+ * Endereço do projeto Supabase a partir de SUPABASE_URL. Quem copia a URL da
+ * API costuma trazer /rest/v1/ junto, e o cliente então erra todo pedido: usa
+ * só a origem e devolve um aviso para o log.
+ */
+export function projectUrl(raw: string): { url: string; warning?: string } {
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return {
+      url: raw,
+      warning: `SUPABASE_URL "${raw}" não parece um endereço; use o do projeto, como https://xxxx.supabase.co.`,
+    };
+  }
+  const extra = parsed.pathname.replace(/\/+$/, "") + parsed.search;
+  if (!extra) return { url: parsed.origin };
+  return {
+    url: parsed.origin,
+    warning: `SUPABASE_URL tem um caminho a mais (${parsed.pathname}${parsed.search}): usando só o endereço do projeto, ${parsed.origin}. Corrija a variável.`,
+  };
+}
+
 /** Cliente do Supabase para o servidor, sem guardar sessão em disco. */
 export function serverSupabase(url: string, secretKey: string): SupabaseClient {
   return createClient(url, secretKey, {

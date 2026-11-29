@@ -229,9 +229,9 @@ test("aluno no celular pode posicionar pela alternativa ao arraste", async ({
   await teacher.getByRole("button", { name: "Revelar referência" }).click();
   await expect(
     page.getByRole("region", { name: "Seu cartão na resposta" }),
-  ).toContainText("Evaporação: ✓ na casa certa (1).");
+  ).toContainText("Evaporação: ✓ pode ficar onde está.");
   // a comparação de todos os cartões fica na projeção, não na trilha do celular
-  await expect(page.locator(".confirmed-card")).not.toContainText("casa certa");
+  await expect(page.locator(".confirmed-card")).not.toContainText("Pode ficar");
   await teacher.close();
 });
 

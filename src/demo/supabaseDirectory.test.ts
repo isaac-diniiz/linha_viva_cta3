@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from "vitest";
 import { AccountExistsError } from "./auth";
-import { supabaseDirectory, type AuthClient } from "./supabaseDirectory";
+import {
+  projectUrl,
+  supabaseDirectory,
+  type AuthClient,
+} from "./supabaseDirectory";
 
 type Result = {
   data: unknown;
@@ -76,5 +80,25 @@ describe("contas de professor no Supabase", () => {
     await expect(
       supabaseDirectory(down.client).verify("ana@escola.br", "senha"),
     ).rejects.toThrow();
+  });
+});
+
+describe("endereço do projeto Supabase", () => {
+  it("aceita o endereço do projeto como está, sem aviso", () => {
+    expect(projectUrl("https://exemplo.supabase.co")).toEqual({
+      url: "https://exemplo.supabase.co",
+    });
+  });
+
+  it("tira caminhos como /rest/v1/ e avisa no log", () => {
+    const result = projectUrl("https://exemplo.supabase.co/rest/v1/");
+    expect(result.url).toBe("https://exemplo.supabase.co");
+    expect(result.warning).toMatch(/\/rest\/v1\//);
+  });
+
+  it("endereço que não é URL fica como está, com aviso", () => {
+    const result = projectUrl("exemplo.supabase.co");
+    expect(result.url).toBe("exemplo.supabase.co");
+    expect(result.warning).toMatch(/não parece um endereço/);
   });
 });

@@ -292,4 +292,17 @@ describe("configuração do armazenamento das linhas", () => {
     expect(onlyKey.store.source).toBe("arquivos");
     expect(onlyKey.warnings.join("\n")).toMatch(/SUPABASE_URL/);
   });
+
+  it("com /rest/v1/ na URL, avisa como nas contas de professor", () => {
+    const { store, warnings } = customLineStore(
+      {
+        SUPABASE_URL: "https://exemplo.supabase.co/rest/v1/",
+        SUPABASE_SECRET_KEY: "sb_secret_teste",
+      },
+      // com o Supabase, a pasta não é usada
+      "atividades",
+    );
+    expect(store.source).toBe("supabase");
+    expect(warnings).toEqual([expect.stringMatching(/\/rest\/v1\//)]);
+  });
 });

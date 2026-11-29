@@ -287,4 +287,41 @@ describe("endereços de cadastro e login", () => {
     const { base } = await start();
     expect((await fetch(`${base}/demo/professor`)).status).toBe(404);
   });
+
+  it("falha do serviço no cadastro e no login vai para o log, sem e-mail nem senha", async () => {
+    const logged: string[] = [];
+    const broken: TeacherDirectory = {
+      async create() {
+        throw new Error("Supabase recusou o cadastro (unexpected_failure).");
+      },
+      async verify() {
+        throw new Error("Supabase indisponível (500).");
+      },
+    };
+    const handle = createAuthHandler({
+      directory: broken,
+      secret: SECRET,
+      invite: undefined,
+      now: () => 0,
+      log: (line) => logged.push(line),
+    });
+    server = createServer((request, response) => {
+      void handle(request, response);
+    });
+    await new Promise<void>((done) => server!.listen(0, "127.0.0.1", done));
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const post = (path: string) =>
+      fetch(`${base}${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: "ana@escola.br", senha: "senha-forte" }),
+      });
+    expect((await post("/demo/api/cadastro")).status).toBe(502);
+    expect((await post("/demo/api/entrar")).status).toBe(502);
+    expect(logged).toEqual([
+      expect.stringContaining("unexpected_failure"),
+      expect.stringContaining("Supabase indisponível (500)"),
+    ]);
+    expect(logged.join(" ")).not.toMatch(/ana@escola\.br|senha-forte/);
+  });
 });

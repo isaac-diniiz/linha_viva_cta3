@@ -237,7 +237,11 @@ export function attachDemoServer(
     lineQueue = lineQueue
       .then(action)
       .then(publish)
-      .catch((error) => fail(socket, error, requestIdOf(raw)))
+      .catch((error) => {
+        // o professor vê o motivo na tela; a equipe vê no log do servidor
+        console.warn(`Linha não salva: ${(error as Error).message}`);
+        fail(socket, error, requestIdOf(raw));
+      })
       .finally(() => {
         savingLines--;
       });
