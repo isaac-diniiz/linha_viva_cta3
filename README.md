@@ -1,62 +1,105 @@
 # Linha Viva
 
-Atividade cooperativa on-line para construir uma sequência coletiva com a turma. O professor abre uma sessão, cada participante recebe um cartão, e a projeção mostra a caixa durante o arraste e confirma a ordem ao soltar.
+Atividade digital **cooperativa** para o ensino fundamental: cada estudante recebe um cartão no próprio celular e a turma, junta, monta uma sequência numa trilha projetada na sala. O professor conduz a conversa e, quando decidir, revela a resposta para a turma comparar.
 
-| Documento                                | Para quem                                                         |
-| ---------------------------------------- | ----------------------------------------------------------------- |
-| [docs/hospedagem.md](docs/hospedagem.md) | Quem publica a versão da escola no Render e prepara cada aula     |
-| [docs/atividades.md](docs/atividades.md) | Quem cadastra ou revisa atividades                                |
-| [docs/supabase.md](docs/supabase.md)     | Quem retomar a versão Supabase, congelada até depois da validação |
-| [AGENTS.md](AGENTS.md)                   | Regras de produto, decisões e forma de trabalho com IA            |
+**Versão no ar:** https://linha-viva.onrender.com
 
-Todos os modos abaixo precisam de Node.js 22 ou mais recente e de `npm ci` executado uma vez nesta pasta.
+Projeto da disciplina **Ciências e Tecnologias Aplicadas 3**.
 
-## Testar na mesma rede Wi-Fi
+![Projeção da sala com a resposta revelada: Ovo e Borboleta na casa certa, Crisálida e Lagarta trocadas](docs/imagens/projecao-revelacao.png)
 
-Não precisa de conta nem de internet além da rede local. É o modo usado para desenvolver: a página recarrega a cada mudança no código.
+## Proposta
 
-1. No computador, execute `npm run demo` e deixe o terminal aberto.
-2. Abra `http://localhost:5173`, clique em **Professor** e depois em **Abrir projeção**. Se quiser projetar, mova a aba da projeção para a tela da sala.
-3. Em outro PowerShell, execute `ipconfig` e anote o endereço **IPv4** do adaptador Wi-Fi, por exemplo `192.168.1.23`. No celular, no mesmo Wi-Fi, abra `http://192.168.1.23:5173` (troque pelo seu IPv4), clique em **Aluno** e digite o código **DEMO1234**, fixo no modo local.
-4. No professor, clique em **Iniciar atividade**. No celular, arraste o cartão pela linha e observe a projeção _antes de soltar_: a caixa deve acompanhar o gesto. Solte para confirmar, ou use o controle de posição e **Confirmar posição escolhida**.
-5. Teste **Pausar movimentos**, **Retomar atividade** e **Revelar referência**. Para voltar ao começo, clique em **Nova rodada** e confirme.
+Ordenar etapas, como as fases da metamorfose, os acontecimentos da história do Brasil ou os trechos de uma narrativa, é uma tarefa que fica mais rica quando a turma precisa **explicar, negociar e revisar** a ordem em conjunto. No Linha Viva, ninguém resolve sozinho: cada estudante tem só uma parte da sequência e depende dos colegas para a linha fazer sentido.
 
-Se o celular não abrir a página, confira se está no mesmo Wi-Fi, use o IPv4 do adaptador Wi-Fi (não `localhost`, que no celular aponta para o próprio celular) e permita o acesso do Node.js na **rede privada** quando o Windows solicitar. Os dados ficam só na memória do computador; ao parar o terminal, a sessão desaparece.
+O projeto evita de propósito o que transformaria a atividade em competição: não há ranking, pontuação individual, cronômetro nem eliminação, e a projeção nunca associa nomes a acertos ou erros. A correção serve à conversa mediada pelo professor.
 
-## Testar pela internet, em redes diferentes
+## Experimente em 5 minutos
 
-Usa o computador como servidor e um [Cloudflare Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/) para criar um endereço HTTPS temporário. Serve para testes e como plano B se a versão hospedada falhar; o computador precisa ficar ligado com o terminal aberto durante toda a sessão.
+Use um computador (professor e projeção) e um ou mais celulares (alunos). No plano gratuito do Render, o primeiro acesso depois de um tempo parado pode levar cerca de 1 minuto para carregar.
 
-1. Baixe o [executável Windows de 64 bits do cloudflared](https://developers.cloudflare.com/tunnel/downloads/) para `.tools/cloudflared.exe` dentro deste projeto, ou instale `cloudflared` no `PATH`.
-2. Execute `npm run demo:internet`. O terminal imprime o **link do professor**, com um e-mail e uma senha temporários para entrar (válidos até `Ctrl+C`), e o **link dos alunos**. Abra o link do professor, entre e clique em **Abrir projeção**. Enquanto a atividade aguarda, a projeção mostra um QR Code para o link dos alunos e o código da turma.
-3. Os alunos apontam a câmera do celular para o QR Code ou abrem o link dos alunos, em qualquer rede com internet. O professor clica em **Iniciar atividade**; o QR Code sai da projeção para dar espaço à linha.
-4. `Ctrl+C` no terminal desliga o link e apaga a sessão. Ao reiniciar, o código e os links mudam.
+1. **Professor:** abra https://linha-viva.onrender.com/demo/professor, clique em **Criar conta**, informe e-mail e uma senha de pelo menos 8 caracteres. Nas próximas vezes, basta **Entrar**.
+2. **Projeção:** no painel, clique em **Abrir projeção**. Ela mostra um QR Code e o código da turma.
+3. **Preparação:** em **Preparação da atividade**, escolha o tema (por exemplo, _Metamorfose da borboleta_). Com poucas pessoas, aumente **Cartões por participante**; para só conduzir, desmarque **Participar com cartões**. Também dá para montar a sua própria atividade em **Criar linha**.
+4. **Alunos:** no celular, aponte a câmera para o QR Code (ou abra o link do painel) e aguarde o cartão.
+5. Clique em **Iniciar atividade**. Cada aluno arrasta o cartão até uma casa da trilha, ou escolhe a casa no controle abaixo dele e confirma. A projeção acompanha o cartão **durante o arraste**.
+6. Use **Pausar movimentos** para a conversa e **Revelar referência** para comparar. **Encerrar** fecha a atividade; **Nova rodada** recomeça com a mesma turma.
 
-O Quick Tunnel usa um subdomínio aleatório e não tem garantia de disponibilidade. Para um endereço fixo, use a versão hospedada descrita em [docs/hospedagem.md](docs/hospedagem.md).
+| Projeção, antes de começar                                  | Celular do aluno, depois da revelação            |
+| ----------------------------------------------------------- | ------------------------------------------------ |
+| ![QR Code e trilha vazia](docs/imagens/projecao-espera.png) | ![Tela do aluno](docs/imagens/celular-aluno.png) |
 
-## Como a atividade funciona
+## O que a atividade faz
 
-No painel do professor, o menu **Tema da atividade** agrupa as atividades por disciplina e mostra a série de cada uma. Enquanto a atividade está aguardando, o professor escolhe o tema e a turma já conectada recebe cartões novos, no mesmo código e link. Depois de **Iniciar atividade** a escolha fica travada; para mudar, use **Nova rodada** e escolha de novo. A lista de atividades e o guia para cadastrar novas estão em [docs/atividades.md](docs/atividades.md).
+- **Trilha de tabuleiro:** casas numeradas, uma por cartão em jogo. Ao soltar numa casa ocupada, o cartão entra ali e empurra os seguintes. Na projeção, o cartão anda pela trilha enquanto o aluno arrasta;
+- **Cartões repetidos viram grupo:** quem tem o mesmo cartão vota onde ele fica, e a caixa vai para o consenso (mediana) do grupo, com marcas anônimas de cada voto;
+- **Revelação comparada:** a sequência certa aparece numerada acima da trilha; cada cartão mostra "✓ Pode ficar" (está na casa certa) ou "Mudar de lugar". No celular, cada aluno vê só o resultado dos próprios cartões;
+- **Atividades prontas e criadas pelo professor:** Ciências, História e Língua Portuguesa, agrupadas por disciplina e série. Cada professor cria, edita e apaga as próprias linhas, que ficam salvas na conta dele;
+- **Entrada simples e tolerante:** QR Code ou código da turma; quem chega atrasado ainda vê o endereço e o código na projeção; quem perde a conexão volta sem duplicar o cartão;
+- **Acessibilidade:** alternativa ao arraste (escolher a casa e confirmar), estados sempre em texto e não só em cor, leitura à distância e respeito à opção de reduzir movimento.
 
-O botão **Criar linha**, logo abaixo do menu, abre um formulário para o professor montar a própria linha, antes de iniciar: o tema, o que fica na ponta da esquerda e na da direita, e os cartões, com a quantidade e o texto de cada um, na ordem correta. A linha criada já entra selecionada e fica salva como arquivo em `atividades/`. Ao digitar os cartões, **Enter** começa o próximo cartão; só o botão **Criar e usar esta linha** finaliza. Com `SUPABASE_URL` e `SUPABASE_SECRET_KEY` definidos, as linhas criadas ficam no Supabase (tabela `demo_lines`, só o servidor acessa) e sobrevivem a reinícios; sem eles, ficam em arquivos de `atividades/`. As linhas criadas aparecem em **Suas linhas criadas**, com os botões **Editar** e **Apagar** (com confirmação), disponíveis antes de iniciar a atividade; as atividades prontas não podem ser editadas nem apagadas pelo painel.
+![Painel do professor com a referência revelada](docs/imagens/painel-professor.png)
 
-A linha da turma é uma **trilha de tabuleiro**: casas numeradas em fileiras que vão e voltam, uma casa por cartão diferente em jogo. O aluno arrasta o cartão pela trilha ou escolhe a casa no controle de posição; ao soltar numa casa ocupada, o cartão entra ali e empurra os seguintes.
+## Como funciona por dentro
 
-Quem recebe o mesmo cartão forma um grupo: a trilha mostra uma única caixa por cartão, na casa do consenso (mediana) dos votos do grupo, com marcas anônimas de cada voto.
+```mermaid
+flowchart LR
+  P[Painel do professor] <-->|WebSocket| S
+  J[Projeção da sala] <-->|WebSocket| S
+  A[Celulares dos alunos] <-->|WebSocket| S
+  S[Servidor Node no Render] -->|contas de professor e linhas criadas| B[(Supabase)]
+```
 
-Com poucas pessoas, use **Cartões por participante** no painel do professor, antes de iniciar: cada participante, professor incluído, recebe de 1 a 4 cartões diferentes, e cada um pode ser arrastado ou confirmado pelo controle de posição. Com 3 pessoas e 4 cartões cada, por exemplo, a Linha do tempo do Brasil (10 acontecimentos) fica toda distribuída. Para só conduzir a atividade, desmarque **Participar com cartões**: o professor deixa de receber cartões, e todos vão para os alunos.
+- **Interface:** React e TypeScript, num único aplicativo web com telas de professor, projeção e aluno. Não é preciso instalar nada;
+- **Servidor:** Node.js com WebSocket. Ele é a fonte de verdade da sessão: valida quem pode mover cada cartão, a versão da linha e o estado da atividade. Durante o arraste, envia até 6 prévias por segundo, e a projeção anima entre elas para o movimento parecer contínuo;
+- **Supabase:** guarda só as contas de professor e as linhas criadas, acessadas apenas pelo servidor;
+- **Hospedagem:** Render, plano gratuito, publicado a partir da branch `main`.
 
-As prévias são limitadas a seis mensagens por segundo por arraste. A projeção desenha cada caixa em frames contínuos e prevê por um curto intervalo entre amostras, inclusive quando dois alunos arrastam ao mesmo tempo. Se um aluno confirmar enquanto outro ainda arrasta, a segunda prévia continua fluida; a confirmação final verifica a versão da linha e pode pedir nova proposta. A opção de reduzir movimento do dispositivo é respeitada.
+## Privacidade
 
-## Verificar
+- Nenhum dado de estudante é guardado: o aluno entra com uma identificação temporária, e a sessão, os cartões e os votos ficam só na memória do servidor;
+- A projeção nunca mostra nomes, os votos só aparecem como marcas anônimas;
+- O Supabase guarda só as contas dos professores (e-mail e senha, protegida pelo Supabase Auth) e o texto das linhas que eles criam;
+- Chaves e segredos ficam no painel do Render, nunca no repositório.
 
-| Comando                | Verificação                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| `npm test`             | Domínio, servidor, atividades cadastradas e interface com Vitest e Testing Library    |
-| `npm run lint`         | ESLint                                                                                |
-| `npm run format:check` | Formatação Prettier                                                                   |
-| `npm run build`        | TypeScript estrito e build Vite                                                       |
-| `npm run test:db`      | Migrações e pgTAP da versão Supabase em PostgreSQL WASM, sem Docker                   |
-| `npm run test:e2e`     | Playwright desktop e celular; os percursos da demonstração exigem as variáveis abaixo |
+## Como foi desenvolvido
 
-Para os percursos Playwright da demonstração: `DEMO_MODE=1` roda `e2e/demo.spec.ts` e `e2e/smooth-demo.spec.ts` com o servidor de desenvolvimento; `PUBLIC_DEMO_MODE=1` roda `e2e/public-demo.spec.ts` contra `npm run start:demo` na porta 4173 com `PROFESSOR_TESTE="professor@teste.br:senha-de-teste"`, a conta que os testes usam; sem `CONVITE_PROFESSOR`, o cadastro fica aberto e não pede código. A CI executa os dois. Os comandos da versão Supabase estão em [docs/supabase.md](docs/supabase.md).
+- **Testes antes do código:** cada mudança começou por testes que falhavam pela falta do comportamento. Hoje são **324 testes** de unidade e integração (Vitest e Testing Library), **52 verificações pgTAP** da versão Supabase e **24 percursos de navegador** com Playwright, em desktop e celular.
+- **Integração contínua:** a cada alteração, a CI roda tipos, lint, formatação, testes, build e os percursos de navegador.
+- **IA com revisão humana:** o desenvolvimento usou agentes de IA guiados pelo [AGENTS.md](AGENTS.md), que registra as regras do produto e cada decisão com data e motivo. A equipe validou o objetivo pedagógico e as decisões de escopo, adaptando o método descrito por [Fábio Akita](https://www.youtube.com/watch?v=cWY7iBafw7I).
+
+## Limites conhecidos
+
+- Uma turma por servidor: dois professores conectados ao mesmo tempo conduzem a mesma sessão;
+- A sessão fica só na memória: se o servidor reiniciar, a atividade em andamento se perde (as contas e as linhas criadas continuam);
+- O plano gratuito do Render "dorme" depois de 15 minutos sem uso; o primeiro acesso demora mais;
+- Não há recuperação de senha por e-mail; a equipe redefine a senha pelo Supabase.
+- A latência com 40 alunos conectados ainda não foi medida na versão hospedada.
+
+## Rodar no próprio computador
+
+Com Node.js 22 ou mais recente:
+
+```
+npm ci
+npm run demo
+```
+
+Abra `http://localhost:5173` e entre como **Professor**; no celular, no mesmo Wi-Fi, use o IP do computador e o código **DEMO1234**. O passo a passo, o modo pela internet e os comandos de verificação estão em [docs/desenvolvimento.md](docs/desenvolvimento.md).
+
+## Documentos
+
+| Documento                                          | Para quem                                                               |
+| -------------------------------------------------- | ----------------------------------------------------------------------- |
+| [docs/desenvolvimento.md](docs/desenvolvimento.md) | Quem roda o projeto localmente, testa com celulares e verifica o código |
+| [docs/hospedagem.md](docs/hospedagem.md)           | Quem publica a versão da escola no Render e prepara cada aula           |
+| [docs/atividades.md](docs/atividades.md)           | Quem cadastra ou revisa atividades                                      |
+| [docs/supabase.md](docs/supabase.md)               | Quem retomar a versão Supabase, congelada                               |
+| [AGENTS.md](AGENTS.md)                             | Regras de produto, decisões e forma de trabalho com IA                  |
+
+## Equipe
+- Isaac Paiva Diniz
+- Lucas Henrique Alves de Queiroz
+- Luis Gustavo Trindade de Lima
+- Matheus Dantas Melo
+- Renan de Aquino Pereira

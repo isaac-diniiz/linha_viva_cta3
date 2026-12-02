@@ -65,7 +65,7 @@ Deixe a aba do professor ou da projeção aberta durante toda a aula; ela manté
 
 ## Se algo der errado
 
-- **A página não carrega depois de 2 minutos:** veja em **Logs** se o serviço está publicando ou com erro. Como plano B, rode `npm run demo:internet` em um computador da equipe (instruções no [README](../README.md)).
+- **A página não carrega depois de 2 minutos:** veja em **Logs** se o serviço está publicando ou com erro. Como plano B, rode `npm run demo:internet` em um computador da equipe (instruções em [desenvolvimento.md](desenvolvimento.md#testar-pela-internet-em-redes-diferentes)).
 - **"Reconectando ao computador" em todos os aparelhos:** o serviço reiniciou ou caiu. Recarregue o painel do professor; o login continua valendo, a sessão começa do zero, com outro código, e os alunos entram de novo pelo QR Code.
 - **Uma atividade não aparece no menu:** procure `Atividade rejeitada` em **Logs**; a mensagem diz o que corrigir no arquivo.
 
